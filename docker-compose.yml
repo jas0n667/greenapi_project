@@ -1,0 +1,38 @@
+services:
+
+  frontend:
+    build: ./frontend
+    container_name: frontend
+    ports:
+    - "3000:80"
+    networks:
+    - netwrk
+    depends_on:
+    - proxy
+
+  backend:
+    container_name: backend
+    build: ./backend/
+    ports:
+      - "8001:8000"
+    restart: always
+    networks:
+      - netwrk
+
+
+  proxy:
+    image: nginx:alpine
+    container_name: proxy
+    networks:
+      - netwrk
+    ports:
+      - "8080:80"
+    volumes:
+      - ./proxy/nginx.conf:/etc/nginx/nginx.conf
+    depends_on:
+      - backend
+
+networks:
+  netwrk:
+    name: netwrk
+    driver: bridge
